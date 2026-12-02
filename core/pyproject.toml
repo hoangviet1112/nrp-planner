@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nrpcore"
+version = "0.1.0"
+description = "Next Release Problem: mô hình, thuật toán tiến hóa đa mục tiêu, ILP và chỉ số đánh giá"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "pymoo>=0.6.1",
+    "highspy>=1.7",
+    "pandas>=2.0",
+    "matplotlib>=3.8",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+include = ["nrpcore*"]
