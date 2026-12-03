@@ -6,17 +6,21 @@ import time
 import numpy as np
 
 from .instance import NRPInstance
+from .metrics import hypervolume
 from .pareto import nondominated
 from .problems import normalize
 from .result import RunResult
 
 
-def random_search(inst: NRPInstance, n_eval: int, seed: int = 0, batch: int = 1000) -> RunResult:
+def random_search(inst: NRPInstance, n_eval: int, seed: int = 0, batch: int = 1000,
+                  budgets=(10_000, 20_000, 50_000)) -> RunResult:
     """Lấy mẫu ngẫu nhiên n_eval vector khách hàng; mỗi vector có mật độ p ~ U(0, 1)
-    (thay vì p = 0,5 cố định) để mẫu phủ cả vùng chi phí thấp lẫn cao của đường biên."""
+    (thay vì p = 0,5 cố định) để mẫu phủ cả vùng chi phí thấp lẫn cao của đường biên.
+    Ghi vết HV và chụp kho tại các mốc ngân sách giống các thuật toán tiến hóa."""
     rng = np.random.default_rng(seed)
     t0 = time.perf_counter()
     F_all, Y_all = np.empty((0, 2)), np.empty((0, inst.m), dtype=bool)
+    trace, snapshots = [], {}
     done = 0
     while done < n_eval:
         k = min(batch, n_eval - done)
@@ -26,8 +30,13 @@ def random_search(inst: NRPInstance, n_eval: int, seed: int = 0, batch: int = 10
         F = normalize(inst, profit, cost)
         F_all, Y_all = nondominated(np.vstack([F_all, F]), np.vstack([Y_all, Y]))
         done += k
+        trace.append((done, round(hypervolume(F_all), 6)))
+        for b in budgets:
+            if str(b) not in snapshots and done >= b:
+                snapshots[str(b)] = np.round(F_all, 8).tolist()
     return RunResult.from_customers(inst, "Random", Y_all, n_eval=n_eval, seed=seed,
-                                    time_s=time.perf_counter() - t0)
+                                    time_s=time.perf_counter() - t0,
+                                    meta={"hv_trace": trace, "snapshots": snapshots})
 
 
 def greedy_chain(inst: NRPInstance) -> tuple[np.ndarray, list[np.ndarray]]:

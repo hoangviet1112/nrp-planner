@@ -50,3 +50,33 @@ Zenodo (nrpClassic). Bản dùng ở đây lấy từ hai kho GitHub công khai 
 (`dathpo/Next_Release_Problem_-_Genetic_Algorithm`, `tiggerdine-uni/multi-objective-optimisation`),
 đã kiểm tra hai bản trùng khớp từng byte và quy mô khớp bảng công bố (kiểm thử
 `test_published_instance_sizes`).
+
+## Chạy toàn bộ trên máy bàn
+
+Yêu cầu: Python 3.10–3.13, CPU nhiều nhân (khuyến nghị ≥ 8 luồng), RAM ≥ 8 GB
+(mỗi tiến trình ~150 MB), ổ trống ~1 GB. Không cần GPU.
+
+```powershell
+# Windows
+powershell -ExecutionPolicy Bypass -File scripts\run_all.ps1
+```
+```bash
+# Linux / macOS
+bash scripts/run_all.sh
+```
+
+Script tự tạo môi trường ảo, chạy kiểm thử, đo tốc độ máy và in ước lượng thời gian, rồi chạy lần lượt:
+thực nghiệm chính → ablation → ILP → tổng hợp. Dừng giữa chừng (Ctrl+C) rồi chạy lại sẽ tiếp tục
+từ chỗ dừng. Nên tắt chế độ ngủ của máy trong thời gian chạy.
+
+## Cấu hình thực nghiệm (đã chốt)
+
+| Tham số | Giá trị |
+|---|---|
+| Số lần chạy độc lập | 30 (seed 0–29) |
+| Ngân sách | 50.000 lần đánh giá; báo cáo thêm tại 10.000 và 20.000 (ảnh chụp kho lưu trữ) |
+| Quần thể | 100; lai ghép hai điểm p = 0,9; đột biến lật bit 1/n (thuật toán chuẩn) |
+| NSGA-II-NRP | 20% hạt giống tham lam; đột biến theo chi phí biên (1 + Poisson(1) bước); tìm kiếm cục bộ theo khoảng trống mỗi 5 thế hệ trên 20 lời giải |
+| Baseline công bằng | NSGA-II/SPEA2/MOEA/D chạy cả cấu hình mặc định và "+DD" (khởi tạo mật độ đa dạng) |
+| ILP | HiGHS 1 luồng, giới hạn 2 giờ/bộ dữ liệu |
+| Thống kê | Wilcoxon rank-sum + hiệu chỉnh Holm + Vargha–Delaney Â12 mỗi bộ; Friedman + hậu nghiệm Holm trên toàn bộ |

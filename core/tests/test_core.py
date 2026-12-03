@@ -74,7 +74,7 @@ def test_ilp_matches_brute_force(seed):
 
 
 @pytest.mark.parametrize("name", ["NSGA-II", "SPEA2", "MOEA/D", "NSGA-II-NRP", "NSGA-II/req",
-                                  "NSGA-II-NRP/no-greedy"])
+                                  "NSGA-II-NRP/no-greedy", "NSGA-II+DD", "SPEA2+DD", "MOEA/D+DD", "NSGA-II-NRP/seed-only"])
 def test_moeas_return_valid_nondominated_solutions(name):
     inst = tiny(4, n=14, m=10)
     r = A.run(name, inst, 2000, seed=1, s=A.Settings(pop_size=20))

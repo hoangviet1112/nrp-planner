@@ -64,6 +64,7 @@ def exact_front(inst: NRPInstance, time_limit: float = 600.0, threads: int = 1,
     eps = inst.total_cost
     sols: list[np.ndarray] = []
     solve_times: list[float] = []
+    trace: list[tuple[float, int]] = []   # (giây, số điểm đã tìm) — đường tiến độ cho RQ3
     complete = True
     while eps >= 0:
         left = time_limit - (time.perf_counter() - t0)
@@ -83,6 +84,7 @@ def exact_front(inst: NRPInstance, time_limit: float = 600.0, threads: int = 1,
         x = col[:n] > 0.5
         c = int(inst.costs[x].sum())
         sols.append(x)
+        trace.append((round(time.perf_counter() - t0, 3), len(sols)))
         if verbose and len(sols) % 50 == 0:
             print(f"  {inst.name}: {len(sols)} điểm, eps={eps}, {time.perf_counter() - t0:.1f}s")
         if c == 0:
@@ -92,4 +94,6 @@ def exact_front(inst: NRPInstance, time_limit: float = 600.0, threads: int = 1,
     return RunResult.from_requirements(
         inst, "ILP", X, n_eval=len(sols), seed=0, time_s=time.perf_counter() - t0,
         meta={"complete": complete, "points": len(sols),
-              "mean_solve_s": float(np.mean(solve_times)) if solve_times else None})
+              "mean_solve_s": float(np.mean(solve_times)) if solve_times else None,
+              "time_limit": time_limit,
+              "trace": trace[:: max(1, len(trace) // 200)] + trace[-1:]})

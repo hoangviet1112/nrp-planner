@@ -21,7 +21,7 @@ import warnings  # noqa: E402
 
 warnings.filterwarnings("ignore")
 
-from config import ALL_INSTANCES, CLASSIC, N_EVAL, N_RUNS, REALISTIC, RESULTS, instance_path, safe  # noqa: E402
+from config import ALL_INSTANCES, CLASSIC, DEMO, N_EVAL, N_RUNS, REALISTIC, RESULTS, instance_path, safe  # noqa: E402
 from nrpcore import algorithms as A  # noqa: E402
 from nrpcore.baselines import greedy, random_search  # noqa: E402
 from nrpcore.instance import NRPInstance  # noqa: E402
@@ -47,15 +47,15 @@ def one(inst_name: str, algo: str, seed: int, n_eval: int) -> tuple[str, str, in
 def expand(names: list[str]) -> list[str]:
     out = []
     for n in names:
-        out += {"classic": CLASSIC, "realistic": REALISTIC, "all": ALL_INSTANCES}.get(n, [n])
-    return out
+        out += {"classic": CLASSIC, "realistic": REALISTIC, "all": ALL_INSTANCES, "demo": DEMO}.get(n, [n])
+    return list(dict.fromkeys(out))
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--set", choices=["main", "ablation"], default=None)
     ap.add_argument("--algos", nargs="*", default=None)
-    ap.add_argument("--instances", nargs="+", default=["all"])
+    ap.add_argument("--instances", nargs="+", default=["demo", "all"])
     ap.add_argument("--runs", type=int, default=N_RUNS)
     ap.add_argument("--n-eval", type=int, default=N_EVAL)
     ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) - 1))

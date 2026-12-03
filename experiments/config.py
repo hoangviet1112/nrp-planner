@@ -8,10 +8,11 @@ RESULTS = ROOT / "results"
 CLASSIC = ["nrp1", "nrp2", "nrp3", "nrp4", "nrp5"]
 REALISTIC = [f"nrp-{p}{i}" for p in "egm" for i in range(1, 5)]
 ALL_INSTANCES = CLASSIC + REALISTIC
+DEMO = ["demo-shop"]
 
 N_RUNS = 30          # số lần chạy độc lập mỗi cấu hình
-N_EVAL = 20_000      # ngân sách đánh giá hàm mục tiêu cho mọi thuật toán ngẫu nhiên
-ILP_TIME_LIMIT = 3600  # giây, cho RQ1/RQ3
+N_EVAL = 50_000      # ngân sách đánh giá; kết quả tại 10k/20k/50k lấy từ ảnh chụp kho
+ILP_TIME_LIMIT = 7200  # giây cho mỗi bộ dữ liệu (RQ1, RQ3)
 
 
 def instance_path(name: str) -> Path:
