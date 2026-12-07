@@ -15,6 +15,12 @@ import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
+# Console Windows có thể không phải UTF-8: tránh lỗi khi in tiếng Việt
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, ValueError):
+        pass
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "core"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -56,9 +62,9 @@ def main() -> None:
     for p in sorted((RESULTS / "ilp").glob("*.json")):
         if p.name == "summary.json":
             continue
-        d = json.loads(p.read_text())
+        d = json.loads(p.read_text(encoding="utf-8"))
         summary[p.stem] = {"time_s": d["time_s"], **{k: v for k, v in d["meta"].items() if k != "trace"}}
-    (RESULTS / "ilp" / "summary.json").write_text(json.dumps(summary, indent=1))
+    (RESULTS / "ilp" / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
 
 
 if __name__ == "__main__":

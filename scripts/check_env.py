@@ -15,6 +15,12 @@ from importlib.metadata import version
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+# Console Windows có thể không phải UTF-8: tránh lỗi khi in tiếng Việt
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, ValueError):
+        pass
 sys.path.insert(0, str(ROOT / "core"))
 sys.path.insert(0, str(ROOT / "experiments"))
 warnings.filterwarnings("ignore")
@@ -77,7 +83,7 @@ def main() -> None:
           f"với {workers} tiến trình")
     print(f"  ILP: tối đa 2 giờ/bộ, {env['estimate']['recommended_jobs_ilp']} tiến trình song song")
     RESULTS.mkdir(parents=True, exist_ok=True)
-    (RESULTS / "environment.json").write_text(json.dumps(env, indent=1, ensure_ascii=False))
+    (RESULTS / "environment.json").write_text(json.dumps(env, indent=1, ensure_ascii=False), encoding="utf-8")
     print(f"\nĐã ghi {RESULTS / 'environment.json'}")
 
 

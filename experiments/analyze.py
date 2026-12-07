@@ -22,6 +22,12 @@ import json
 import sys
 from pathlib import Path
 
+# Console Windows có thể không phải UTF-8: tránh lỗi khi in tiếng Việt
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, ValueError):
+        pass
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "core"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -193,7 +199,7 @@ def _markdown(s: pd.DataFrame, algos: list[str], tag: str, budget: int) -> None:
         if met in ("HV", "IGD"):
             lines.append("| **NSGA-II-NRP thắng / thua / hòa** | " + " | ".join(
                 "–" if a == PROPOSED else f"{wins[a][0]} / {wins[a][1]} / {wins[a][2]}" for a in algos) + " |")
-    (RESULTS / f"summary_{tag}_{budget}.md").write_text("\n".join(lines) + "\n")
+    (RESULTS / f"summary_{tag}_{budget}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def friedman(s: pd.DataFrame, algos: list[str], tag: str, budget: int) -> None:
@@ -221,7 +227,7 @@ def friedman(s: pd.DataFrame, algos: list[str], tag: str, budget: int) -> None:
         for i in np.argsort(mean_rank):
             pv = "đối chứng" if i == ctrl else (f"{padj[i]:.2e}" if i in padj else "–")
             lines.append(f"| {piv.columns[i]} | {mean_rank[i]:.2f} | {pv} |")
-    (RESULTS / f"friedman_{tag}_{budget}.md").write_text("\n".join(lines) + "\n")
+    (RESULTS / f"friedman_{tag}_{budget}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 # --------------------------------------------------------------------- hình vẽ
@@ -308,7 +314,7 @@ def ilp_scalability(df: pd.DataFrame) -> None:
         return
     rows, fig, ax = [], *plt.subplots(figsize=(7.5, 4.5))
     for p in files:
-        d = json.loads(p.read_text())
+        d = json.loads(p.read_text(encoding="utf-8"))
         inst = NRPInstance.load(instance_path(p.stem))
         meta = d["meta"]
         ref_size = df[(df.instance == p.stem)].ref_size.max() if not df.empty else np.nan
@@ -332,7 +338,7 @@ def ilp_scalability(df: pd.DataFrame) -> None:
     plt.close(fig)
     t = pd.DataFrame(rows).sort_values("requirements")
     t.to_csv(RESULTS / "ilp_scalability.csv", index=False)
-    (RESULTS / "ilp_scalability.md").write_text(t.to_markdown(index=False, floatfmt=".3f") + "\n")
+    (RESULTS / "ilp_scalability.md").write_text(t.to_markdown(index=False, floatfmt=".3f") + "\n", encoding="utf-8")
 
 
 # ------------------------------------------------------------------------ main

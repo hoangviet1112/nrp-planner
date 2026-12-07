@@ -1,4 +1,4 @@
-# Chạy toàn bộ thực nghiệm trên Windows (PowerShell). Có thể dừng (Ctrl+C) và chạy lại để tiếp tục.
+﻿# Chạy toàn bộ thực nghiệm trên Windows (PowerShell). Có thể dừng (Ctrl+C) và chạy lại để tiếp tục.
 #   powershell -ExecutionPolicy Bypass -File scripts\run_all.ps1
 #   powershell -ExecutionPolicy Bypass -File scripts\run_all.ps1 -Jobs 12 -IlpJobs 4
 param(
@@ -7,6 +7,9 @@ param(
     [int]$IlpTimeLimit = 7200
 )
 $ErrorActionPreference = "Stop"
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+$env:PYTHONUTF8 = "1"
+$env:PYTHONIOENCODING = "utf-8"
 Set-Location (Split-Path $PSScriptRoot -Parent)
 
 if (-not (Test-Path ".venv")) { python -m venv .venv }

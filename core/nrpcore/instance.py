@@ -162,7 +162,7 @@ class NRPInstance:
         lợi ích, số yêu cầu, danh sách yêu cầu (chỉ số từ 1).
         """
         path = Path(path)
-        tok = iter(path.read_text().split())
+        tok = iter(path.read_text(encoding="utf-8").split())
         nxt = lambda: int(next(tok))
         costs: list[int] = []
         for _ in range(nxt()):
@@ -203,13 +203,13 @@ class NRPInstance:
         )
 
     def save_json(self, path: str | Path) -> None:
-        Path(path).write_text(json.dumps(self.to_dict(), ensure_ascii=False, indent=1))
+        Path(path).write_text(json.dumps(self.to_dict(), ensure_ascii=False, indent=1), encoding="utf-8")
 
     @classmethod
     def load(cls, path: str | Path) -> "NRPInstance":
         path = Path(path)
         if path.suffix == ".json":
-            return cls.from_dict(json.loads(path.read_text()))
+            return cls.from_dict(json.loads(path.read_text(encoding="utf-8")))
         return cls.from_xuan_file(path)
 
     def summary(self) -> dict:

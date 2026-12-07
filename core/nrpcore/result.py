@@ -51,11 +51,11 @@ class RunResult:
 
     def save(self, path: str | Path, with_solutions: bool = False) -> None:
         Path(path).parent.mkdir(parents=True, exist_ok=True)
-        Path(path).write_text(json.dumps(self.to_dict(with_solutions)))
+        Path(path).write_text(json.dumps(self.to_dict(with_solutions)), encoding="utf-8")
 
     @classmethod
     def load(cls, path: str | Path, inst: NRPInstance) -> "RunResult":
-        d = json.loads(Path(path).read_text())
+        d = json.loads(Path(path).read_text(encoding="utf-8"))
         profit, cost = np.array(d["profit"]), np.array(d["cost"])
         return cls(d["instance"], d["algorithm"], d["seed"], normalize(inst, profit, cost),
                    profit, cost, None, d["n_eval"], d["time_s"], d.get("meta", {}))
