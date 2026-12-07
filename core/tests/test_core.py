@@ -73,8 +73,7 @@ def test_ilp_matches_brute_force(seed):
     assert np.allclose(np.sort(ilp.F, axis=0), np.sort(exact, axis=0))
 
 
-@pytest.mark.parametrize("name", ["NSGA-II", "SPEA2", "MOEA/D", "NSGA-II-NRP", "NSGA-II/req",
-                                  "NSGA-II-NRP/no-greedy", "NSGA-II+DD", "SPEA2+DD", "MOEA/D+DD", "NSGA-II-NRP/seed-only"])
+@pytest.mark.parametrize("name", A.ALGORITHMS)
 def test_moeas_return_valid_nondominated_solutions(name):
     inst = tiny(4, n=14, m=10)
     r = A.run(name, inst, 2000, seed=1, s=A.Settings(pop_size=20))
@@ -119,3 +118,22 @@ def test_published_instance_sizes():
         sub = "classic" if name[3] != "-" else "realistic"
         inst = NRPInstance.load(DATA / sub / f"{name}.txt")
         assert (inst.n, inst.m) == (n, m)
+
+
+def test_synergy_and_union_greedy_valid():
+    from nrpcore.baselines import synergy_chain, union_greedy
+    inst = tiny(6, n=14, m=10)
+    chain = synergy_chain(inst)
+    assert (inst.repair_requirements(chain) == chain).all()
+    costs = chain.astype(float) @ inst.costs
+    assert np.all(np.diff(costs) >= 0)
+    exact = brute_force_front(inst)
+    assert hypervolume(union_greedy(inst).F) <= hypervolume(exact) + 1e-12
+
+
+def test_hybrid_never_worse_than_its_greedy_seeds():
+    from nrpcore.baselines import union_greedy
+    inst = NRPInstance.load(DATA / "classic" / "nrp1.txt")
+    r = A.run("NSGA-II-NRP", inst, 3000, seed=0)
+    assert hypervolume(r.F) >= hypervolume(union_greedy(inst).F) - 1e-12
+    assert r.n_eval <= 3000 + 100   # chuỗi tham lam tính vào ngân sách

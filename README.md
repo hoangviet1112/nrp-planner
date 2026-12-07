@@ -76,7 +76,17 @@ từ chỗ dừng. Nên tắt chế độ ngủ của máy trong thời gian ch�
 | Số lần chạy độc lập | 30 (seed 0–29) |
 | Ngân sách | 50.000 lần đánh giá; báo cáo thêm tại 10.000 và 20.000 (ảnh chụp kho lưu trữ) |
 | Quần thể | 100; lai ghép hai điểm p = 0,9; đột biến lật bit 1/n (thuật toán chuẩn) |
-| NSGA-II-NRP | 20% hạt giống tham lam; đột biến theo chi phí biên (1 + Poisson(1) bước); tìm kiếm cục bộ theo khoảng trống mỗi 5 thế hệ trên 20 lời giải |
+| NSGA-II-NRP (v2) | Kho lưu trữ khởi tạo bằng toàn bộ hai chuỗi tham lam (Greedy, Greedy-S; tính vào ngân sách); 20% quần thể là hạt giống từ hai chuỗi; đột biến lật bit 1/m; mỗi 5 thế hệ: tìm kiếm cục bộ thêm/bớt khách hàng tại 20 điểm biên của các khoảng trống lớn nhất trong kho + lấp khoảng trống theo ngân sách (2 lời giải/khoảng) |
+| Greedy-S | Tham lam nhận biết cộng hưởng: tỷ lệ (lợi ích thực tăng thêm, gồm khách hàng được đáp ứng kéo theo) / chi phí biên |
 | Baseline công bằng | NSGA-II/SPEA2/MOEA/D chạy cả cấu hình mặc định và "+DD" (khởi tạo mật độ đa dạng) |
 | ILP | HiGHS 1 luồng, giới hạn 2 giờ/bộ dữ liệu |
 | Thống kê | Wilcoxon rank-sum + hiệu chỉnh Holm + Vargha–Delaney Â12 mỗi bộ; Friedman + hậu nghiệm Holm trên toàn bộ |
+
+## Lịch sử phiên bản thuật toán
+
+- **v1** (chạy 06–07/12/2026, lưu trong `results/runs_v1/`): khởi tạo có hướng + đột biến theo chi phí biên
+  + tìm kiếm cục bộ trên quần thể. Kết quả: vượt mọi MOEA (Friedman p < 1e-22) nhưng **kém Greedy trên 14/17 bộ**
+  (dù cả hai cách đường biên chính xác < 1% HV); ablation cho thấy đột biến theo chi phí biên không có ích.
+- **v2**: dùng phân tích của v1 — đường biên tham lam hụt nhiều nhất ở vùng ngân sách thấp (5–10% tổng chi phí,
+  thiếu 4–9% lợi ích so với tối ưu) do bỏ qua cộng hưởng giữa các khách hàng dùng chung yêu cầu → thêm Greedy-S,
+  nạp cả hai chuỗi vào kho, tìm kiếm cục bộ/lấp khoảng trống trên kho; bỏ đột biến theo chi phí biên.

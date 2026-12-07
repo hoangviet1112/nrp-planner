@@ -29,7 +29,7 @@ warnings.filterwarnings("ignore")
 
 from config import ALL_INSTANCES, CLASSIC, DEMO, N_EVAL, N_RUNS, REALISTIC, RESULTS, instance_path, safe  # noqa: E402
 from nrpcore import algorithms as A  # noqa: E402
-from nrpcore.baselines import greedy, random_search  # noqa: E402
+from nrpcore.baselines import greedy, random_search, synergy_greedy, union_greedy  # noqa: E402
 from nrpcore.instance import NRPInstance  # noqa: E402
 
 
@@ -44,6 +44,10 @@ def one(inst_name: str, algo: str, seed: int, n_eval: int) -> tuple[str, str, in
         r = random_search(inst, n_eval, seed=seed)
     elif algo == "Greedy":
         r = greedy(inst)
+    elif algo == "Greedy-S":
+        r = synergy_greedy(inst)
+    elif algo == "Greedy-U":
+        r = union_greedy(inst)
     else:
         r = A.run(algo, inst, n_eval, seed=seed)
     r.save(out_path(inst_name, algo, seed), with_solutions=False)
@@ -72,7 +76,7 @@ def main() -> None:
     tasks = []
     for inst in expand(a.instances):
         for algo in algos:
-            seeds = [0] if algo == "Greedy" else range(a.runs)   # tham lam là tất định
+            seeds = [0] if algo in A.DETERMINISTIC else range(a.runs)   # thuật toán tất định chạy 1 lần
             for s in seeds:
                 if a.force or not out_path(inst, algo, s).exists():
                     tasks.append((inst, algo, s, a.n_eval))

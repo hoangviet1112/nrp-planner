@@ -4,6 +4,7 @@ from __future__ import annotations
 import time
 
 import numpy as np
+from scipy import sparse
 
 from .instance import NRPInstance
 from .metrics import hypervolume
@@ -72,4 +73,47 @@ def greedy(inst: NRPInstance) -> RunResult:
     t0 = time.perf_counter()
     X, _ = greedy_chain(inst)
     return RunResult.from_requirements(inst, "Greedy", X, n_eval=len(X), seed=0,
+                                       time_s=time.perf_counter() - t0)
+
+
+def synergy_chain(inst: NRPInstance) -> np.ndarray:
+    """Tham lam nhận biết cộng hưởng: mỗi bước chọn khách hàng i có tỷ lệ
+    (lợi ích THỰC tăng thêm) / (chi phí biên) lớn nhất, trong đó lợi ích thực tăng thêm gồm cả
+    các khách hàng khác được đáp ứng kéo theo vì nhu cầu còn thiếu của họ nằm trọn trong của i.
+    Trả về chuỗi tập yêu cầu qua từng bước (mỗi bước là một lời giải)."""
+    A = inst.A.tocsr()
+    c = inst.costs.astype(float)
+    w = inst.weights.astype(float)
+    x = np.zeros(inst.n, dtype=bool)
+    chain = [x.copy()]
+    sat = inst.A_size == 0
+    while not sat.all():
+        missing = A.multiply(sparse.csr_matrix((~x).astype(float))).tocsr()
+        marg = missing @ c
+        need = np.asarray(missing.sum(axis=1)).ravel()
+        inter = (missing @ missing.T).tocoo()           # số yêu cầu còn thiếu chung giữa i và j
+        ok = (inter.data >= need[inter.col] - 1e-9) & ~sat[inter.col]
+        gain = np.zeros(inst.m)
+        np.add.at(gain, inter.row[ok], w[inter.col[ok]])
+        score = np.where(marg > 0, gain / np.maximum(marg, 1e-12), np.inf)
+        score[sat] = -np.inf
+        i = int(np.argmax(score))
+        x[inst.closures[i]] = True
+        sat = (A @ x.astype(float)) >= inst.A_size - 1e-9
+        chain.append(x.copy())
+    return np.array(chain)
+
+
+def synergy_greedy(inst: NRPInstance) -> RunResult:
+    t0 = time.perf_counter()
+    X = synergy_chain(inst)
+    return RunResult.from_requirements(inst, "Greedy-S", X, n_eval=len(X), seed=0,
+                                       time_s=time.perf_counter() - t0)
+
+
+def union_greedy(inst: NRPInstance) -> RunResult:
+    """Hợp hai chuỗi tham lam (Greedy và Greedy-S), không tiến hóa — mốc đo đóng góp của phần tiến hóa."""
+    t0 = time.perf_counter()
+    X = np.vstack([greedy_chain(inst)[0], synergy_chain(inst)])
+    return RunResult.from_requirements(inst, "Greedy-U", X, n_eval=len(X), seed=0,
                                        time_s=time.perf_counter() - t0)

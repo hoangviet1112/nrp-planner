@@ -65,7 +65,7 @@ def main() -> None:
         base = algo.split("+")[0].split("/")[0]
         return per_eval.get(algo, per_eval.get(base, per_eval["NSGA-II-NRP"])) * N_EVAL
 
-    algos = set(A.MAIN_ALGORITHMS + A.ABLATION_ALGORITHMS) - {"Greedy"}
+    algos = set(A.MAIN_ALGORITHMS + A.ABLATION_ALGORITHMS) - A.DETERMINISTIC
     n_inst = len(ALL_INSTANCES) + len(DEMO)
     # bộ lớn nhất làm mốc nên ước lượng là cận trên; trung bình thực tế thấp hơn khoảng 30–40%
     cpu_hours = sum(cost(a) for a in algos) * N_RUNS * n_inst / 3600

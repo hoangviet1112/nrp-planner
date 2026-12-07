@@ -4,7 +4,8 @@
     python experiments/analyze.py --instances nrp1 demo
 
 Phương pháp thống kê (theo Arcuri & Briand 2011; Demšar 2006):
-- Mỗi bộ dữ liệu: Wilcoxon rank-sum hai phía (Mann–Whitney U) giữa NSGA-II-NRP và từng thuật toán,
+- Mỗi bộ dữ liệu: Wilcoxon rank-sum hai phía (Mann–Whitney U) giữa NSGA-II-NRP và từng thuật toán
+  ngẫu nhiên; với heuristic tất định (một giá trị) dùng Wilcoxon signed-rank một mẫu so với giá trị đó;
   hiệu chỉnh Holm cho nhiều phép so sánh, kèm hệ số hiệu ứng Vargha–Delaney Â12.
 - Trên toàn bộ các bộ dữ liệu: kiểm định Friedman trên giá trị trung bình, thứ hạng trung bình,
   và kiểm định hậu nghiệm so với thuật toán đối chứng (NSGA-II-NRP) có hiệu chỉnh Holm.
@@ -37,7 +38,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
-from scipy.stats import friedmanchisquare, mannwhitneyu, norm, rankdata  # noqa: E402
+from scipy.stats import friedmanchisquare, mannwhitneyu, norm, rankdata, wilcoxon  # noqa: E402
 
 from config import N_EVAL, RESULTS, instance_path  # noqa: E402
 from nrpcore import algorithms as A  # noqa: E402
@@ -48,6 +49,18 @@ from nrpcore.result import RunResult  # noqa: E402
 from run import expand  # noqa: E402
 
 PROPOSED = "NSGA-II-NRP"
+BUDGET_FRACTIONS = (0.1, 0.2, 0.3)   # ngân sách phát hành = 10/20/30% tổng chi phí
+
+
+def profit_gaps(F: np.ndarray, ref: np.ndarray) -> dict:
+    """Khoảng cách lợi ích (%) so với tập tham chiếu tại các mức ngân sách: thước đo thực tế —
+    "với ngân sách bằng x% tổng chi phí, kế hoạch tìm được kém kế hoạch tốt nhất bao nhiêu"."""
+    out = {}
+    for f in BUDGET_FRACTIONS:
+        best = (1 - ref[ref[:, 1] <= f + 1e-12, 0]).max(initial=0.0)
+        got = (1 - F[F[:, 1] <= f + 1e-12, 0]).max(initial=0.0)
+        out[f"gap@{int(f * 100)}"] = 100.0 * (best - got) / best if best > 0 else 0.0
+    return out
 ALPHA = 0.05
 BUDGETS = (10_000, 20_000, 50_000)
 FIG = RESULTS / "figures"
@@ -65,7 +78,7 @@ def front_at(r: RunResult, budget: int) -> np.ndarray:
     snap = r.meta.get("snapshots", {}).get(str(budget))
     if snap is not None:
         return np.atleast_2d(np.array(snap, dtype=float))
-    return r.F   # Greedy (tất định) hoặc lần chạy có ngân sách bằng đúng mốc này
+    return r.F   # heuristic tất định hoặc lần chạy có ngân sách bằng đúng mốc này
 
 
 def load_ilp(inst: NRPInstance) -> RunResult | None:
@@ -98,9 +111,10 @@ def compute_metrics(names: list[str]) -> pd.DataFrame:
         np.save(RESULTS / "reference" / f"{name}.npy", ref)
         for r in runs:
             for b in BUDGETS:
-                if r.algorithm != "Greedy" and b > r.n_eval:
+                if r.algorithm not in A.DETERMINISTIC and b > r.n_eval:
                     continue
-                m = all_metrics(front_at(r, b), ref)
+                Fb = front_at(r, b)
+                m = {**all_metrics(Fb, ref), **profit_gaps(Fb, ref)}
                 rows.append({"instance": name, "algorithm": r.algorithm, "seed": r.seed, "budget": b,
                              "time_s": r.time_s, "reference": kind, "ref_size": len(ref), **m})
         print(f"{name}: {len(runs)} lần chạy, tham chiếu = {kind} ({len(ref)} điểm)")
@@ -124,7 +138,8 @@ def holm(pvals: list[float]) -> list[float]:
     return adj.tolist()
 
 
-METRICS = (("HV", "max"), ("IGD", "min"), ("IGD+", "min"), ("Spread", "min"))
+METRICS = (("HV", "max"), ("IGD", "min"), ("IGD+", "min"), ("Spread", "min"),
+           ("gap@10", "min"), ("gap@20", "min"), ("gap@30", "min"))
 
 
 def summarize(df: pd.DataFrame, algos: list[str], tag: str, budget: int) -> pd.DataFrame:
@@ -146,13 +161,17 @@ def summarize(df: pd.DataFrame, algos: list[str], tag: str, budget: int) -> pd.D
                 row[f"{met}_std"] = a[met].std(ddof=1) if len(a) > 1 else 0.0
                 row[f"{met}_median"] = a[met].median()
             rows[algo] = row
-        for met, better in METRICS[:2]:            # kiểm định cho HV và IGD
+        for met, better in METRICS[:2] + METRICS[4:]:   # kiểm định cho HV, IGD và khoảng cách lợi ích
             comps = [x for x in rows if x != PROPOSED and len(base) > 1]
             ps = []
             for algo in comps:
                 x, y = base[met].to_numpy(), g[g.algorithm == algo][met].to_numpy()
                 try:
-                    ps.append(mannwhitneyu(x, y, alternative="two-sided").pvalue)
+                    if algo in A.DETERMINISTIC:      # một giá trị duy nhất: Wilcoxon signed-rank một mẫu
+                        d = x - y[0]
+                        ps.append(1.0 if np.allclose(d, 0) else wilcoxon(d).pvalue)
+                    else:
+                        ps.append(mannwhitneyu(x, y, alternative="two-sided").pvalue)
                 except ValueError:                  # mọi giá trị bằng nhau
                     ps.append(1.0)
             for algo, p, padj in zip(comps, ps, holm(ps) if ps else []):
@@ -196,7 +215,7 @@ def _markdown(s: pd.DataFrame, algos: list[str], tag: str, budget: int) -> None:
                     wins[a]["+−≈".index(verdict)] += 1
                 cells.append(v)
             lines.append(f"| {inst} | " + " | ".join(cells) + " |")
-        if met in ("HV", "IGD"):
+        if met in ("HV", "IGD", "gap@10", "gap@20", "gap@30"):
             lines.append("| **NSGA-II-NRP thắng / thua / hòa** | " + " | ".join(
                 "–" if a == PROPOSED else f"{wins[a][0]} / {wins[a][1]} / {wins[a][2]}" for a in algos) + " |")
     (RESULTS / f"summary_{tag}_{budget}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -370,7 +389,7 @@ def main() -> None:
             continue
         final = max(ok)
         plot_fronts(names, df, present, tag, final)
-        plot_convergence(names, [x for x in present if x != "Greedy"], tag)
+        plot_convergence(names, [x for x in present if x not in A.DETERMINISTIC], tag)
     ilp_scalability(df)
     print(f"Đã ghi kết quả vào {RESULTS}")
 
