@@ -1,18 +1,126 @@
 {
+ "demo-shop": {
+  "time_s": 0.32,
+  "complete": true,
+  "points": 40,
+  "mean_solve_s": 0.00791329755000163
+ },
+ "nrp-e1": {
+  "time_s": 3252.7083,
+  "complete": true,
+  "points": 10331,
+  "mean_solve_s": 0.3144895008045507,
+  "time_limit": 7200.0
+ },
+ "nrp-e2": {
+  "time_s": 5327.2551,
+  "complete": true,
+  "points": 10573,
+  "mean_solve_s": 0.5034552397151416,
+  "time_limit": 7200.0
+ },
+ "nrp-e3": {
+  "time_s": 2142.1697,
+  "complete": true,
+  "points": 8344,
+  "mean_solve_s": 0.25640923384422337,
+  "time_limit": 7200.0
+ },
+ "nrp-e4": {
+  "time_s": 2605.0221,
+  "complete": true,
+  "points": 8303,
+  "mean_solve_s": 0.3134055110451447,
+  "time_limit": 7200.0
+ },
+ "nrp-g1": {
+  "time_s": 2059.655,
+  "complete": true,
+  "points": 9280,
+  "mean_solve_s": 0.22164302606776393,
+  "time_limit": 7200.0
+ },
+ "nrp-g2": {
+  "time_s": 1249.5054,
+  "complete": true,
+  "points": 6393,
+  "mean_solve_s": 0.19515598196507603,
+  "time_limit": 7200.0
+ },
+ "nrp-g3": {
+  "time_s": 1540.166,
+  "complete": true,
+  "points": 8457,
+  "mean_solve_s": 0.1818460853476563,
+  "time_limit": 7200.0
+ },
+ "nrp-g4": {
+  "time_s": 1105.4512,
+  "complete": true,
+  "points": 6171,
+  "mean_solve_s": 0.17887624193848736,
+  "time_limit": 7200.0
+ },
+ "nrp-m1": {
+  "time_s": 6597.6369,
+  "complete": true,
+  "points": 13773,
+  "mean_solve_s": 0.4786175103391843,
+  "time_limit": 7200.0
+ },
+ "nrp-m2": {
+  "time_s": 7200.0127,
+  "complete": false,
+  "points": 10617,
+  "mean_solve_s": 0.6776838206073984,
+  "time_limit": 7200.0
+ },
+ "nrp-m3": {
+  "time_s": 5019.8473,
+  "complete": true,
+  "points": 12624,
+  "mean_solve_s": 0.3972594851308099,
+  "time_limit": 7200.0
+ },
+ "nrp-m4": {
+  "time_s": 5508.8685,
+  "complete": true,
+  "points": 11547,
+  "mean_solve_s": 0.4767025306392511,
+  "time_limit": 7200.0
+ },
  "nrp1": {
-  "n": 140,
-  "m": 100,
-  "time_s": 257.970066549,
+  "time_s": 257.9701,
   "complete": true,
   "points": 465,
   "mean_solve_s": 0.5545951237268821
  },
- "demo-shop": {
-  "n": 25,
-  "m": 12,
-  "time_s": 0.31997179999996206,
+ "nrp2": {
+  "time_s": 7200.918,
+  "complete": false,
+  "points": 1310,
+  "mean_solve_s": 5.492530411286748,
+  "time_limit": 7200.0
+ },
+ "nrp3": {
+  "time_s": 5421.853,
   "complete": true,
-  "points": 40,
-  "mean_solve_s": 0.00791329755000163
+  "points": 6296,
+  "mean_solve_s": 0.8609365981575199,
+  "time_limit": 7200.0
+ },
+ "nrp4": {
+  "time_s": 7200.0131,
+  "complete": false,
+  "points": 2954,
+  "mean_solve_s": 2.436172250016906,
+  "time_limit": 7200.0
+ },
+ "nrp5": {
+  "time_s": 770.2039,
+  "complete": true,
+  "points": 2898,
+  "mean_solve_s": 0.26551897077193887,
+  "time_limit": 7200.0
  }
 }

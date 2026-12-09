@@ -1,0 +1,23 @@
+{
+ "python": "3.12.7",
+ "os": "Windows 10",
+ "machine": "AMD64",
+ "processor": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+ "logical_cpus": 16,
+ "packages": {
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "pymoo": "0.6.2",
+  "highspy": "1.16.1",
+  "pandas": "3.1.2",
+  "matplotlib": "3.11.2"
+ },
+ "ram_gb": 63.2,
+ "physical_cpus": 8,
+ "estimate": {
+  "moea_cpu_hours_upper": 30.2,
+  "moea_wall_hours_upper": 3.4,
+  "recommended_jobs_moea": 15,
+  "recommended_jobs_ilp": 4
+ }
+}

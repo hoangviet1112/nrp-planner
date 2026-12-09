@@ -62,6 +62,8 @@ def profit_gaps(F: np.ndarray, ref: np.ndarray) -> dict:
         out[f"gap@{int(f * 100)}"] = 100.0 * (best - got) / best if best > 0 else 0.0
     return out
 ALPHA = 0.05
+# Làm tròn trước khi kiểm định: kho được lưu với 8 chữ số thập phân, nên sai khác dưới ~1e-6 chỉ là sai số làm tròn.
+ROUND = {"HV": 6, "IGD": 6, "IGD+": 6, "Spread": 4, "gap@10": 3, "gap@20": 3, "gap@30": 3}  # gap tính bằng %
 BUDGETS = (10_000, 20_000, 50_000)
 FIG = RESULTS / "figures"
 
@@ -143,7 +145,10 @@ METRICS = (("HV", "max"), ("IGD", "min"), ("IGD+", "min"), ("Spread", "min"),
 
 
 def summarize(df: pd.DataFrame, algos: list[str], tag: str, budget: int) -> pd.DataFrame:
-    d = df[(df.algorithm.isin(algos)) & (df.budget == budget)]
+    d = df[(df.algorithm.isin(algos)) & (df.budget == budget)].copy()
+    for col, nd in ROUND.items():
+        if col in d:
+            d[col] = d[col].round(nd)
     out = []
     if d.algorithm.nunique() < 2:
         return pd.DataFrame()
@@ -366,8 +371,20 @@ def ilp_scalability(df: pd.DataFrame) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--instances", nargs="+", default=["demo", "all"])
+    ap.add_argument("--from-csv", action="store_true",
+                    help="dùng lại results/metrics.csv, chỉ tính lại thống kê và bảng (không vẽ lại hình)")
     a = ap.parse_args()
     names = expand(a.instances)
+    if a.from_csv:
+        df = pd.read_csv(RESULTS / "metrics.csv")
+        for tag, algos in (("main", A.MAIN_ALGORITHMS), ("ablation", A.ABLATION_ALGORITHMS)):
+            present = [x for x in algos if x in set(df.algorithm)]
+            for b in BUDGETS:
+                s = summarize(df, present, tag, b)
+                if not s.empty:
+                    friedman(s[s.instance != "demo-shop"], present, tag, b)
+        print("Đã tính lại thống kê từ metrics.csv")
+        return
     df = compute_metrics(names)
     if df.empty:
         print("Chưa có kết quả.")
