@@ -13,12 +13,40 @@ core/nrpcore/      Thư viện lõi
   algorithms.py    NSGA-II, SPEA2, MOEA/D, NSGA-II-NRP (đề xuất) và các biến thể ablation
   metrics.py       HV, IGD, IGD+, Spread, Vargha–Delaney Â12
 core/tests/        Kiểm thử (ILP so khớp với vét cạn 2^n trên bộ nhỏ, ...)
+backend/           API FastAPI cho công cụ web
+frontend/          Giao diện React + TypeScript
+scripts/           Chạy thực nghiệm, khởi động web
 experiments/       Chạy hàng loạt (run.py), ILP (run_ilp.py), tổng hợp (analyze.py)
 data/classic/      nrp1–nrp5        (Xuan và cộng sự)
 data/realistic/    nrp-e/g/m 1–4    (Eclipse, Gnome, Mozilla)
 data/demo/         demo-shop.json   (backlog minh họa tự soạn, 25 yêu cầu, 12 nhóm khách hàng)
 results/           Kết quả: runs/, ilp/, metrics.csv, summary_*.md, figures/
 ```
+
+## Công cụ web (demo)
+
+```powershell
+# Windows — tự cài đặt, build giao diện (nếu có Node.js) và mở trình duyệt tại http://127.0.0.1:8000
+powershell -ExecutionPolicy Bypass -File scripts\web.ps1
+```
+```bash
+bash scripts/web.sh        # Linux / macOS
+```
+
+Chức năng: quản lý dự án (tạo mới, nhân bản, nhập/xuất CSV, 17 bộ dữ liệu chuẩn chỉ đọc + dự án minh họa
+"Web bán hàng"), chỉnh sửa backlog có kiểm tra hợp lệ (mã trùng, mã không tồn tại, phụ thuộc vòng tròn),
+chạy 8 thuật toán ở tiến trình nền với tiến độ trực tiếp (SSE) và nút hủy, đường biên Pareto tương tác,
+chọn phương án tốt nhất theo ngân sách, xem chi tiết kế hoạch (yêu cầu, bên liên quan được/chưa đáp ứng và
+yêu cầu còn thiếu), ghim và so sánh hai phương án, so sánh nhiều thuật toán trên cùng đồ thị, xuất kế hoạch CSV.
+
+| Thành phần | Công nghệ | Thư mục |
+|---|---|---|
+| Thư viện thuật toán | Python, pymoo, HiGHS | `core/` |
+| API | FastAPI, tiến trình nền (ProcessPool), lưu trữ JSON | `backend/app/` (kiểm thử: `backend/tests/`) |
+| Giao diện | React 18, TypeScript, Vite, Recharts | `frontend/src/` (bản build: `frontend/dist/`) |
+
+Phát triển giao diện: chạy backend (`cd backend; uvicorn app.main:app --port 8000`) và `cd frontend; npm run dev`
+(cổng 5173, tự chuyển tiếp `/api`). Dữ liệu người dùng lưu trong `webdata/` (không đưa lên git).
 
 ## Cài đặt
 

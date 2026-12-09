@@ -56,8 +56,9 @@ def _build(inst: NRPInstance, threads: int = 1) -> tuple[highspy.Highs, int]:
 
 
 def exact_front(inst: NRPInstance, time_limit: float = 600.0, threads: int = 1,
-                verbose: bool = False) -> RunResult:
-    """Liệt kê toàn bộ đường biên Pareto. ``meta['complete']`` cho biết đã xong hay hết giờ."""
+                verbose: bool = False, progress=None) -> RunResult:
+    """Liệt kê toàn bộ đường biên Pareto. ``meta['complete']`` cho biết đã xong hay hết giờ.
+    ``progress(số_điểm, chi_phí_vừa_tìm, giây)`` được gọi sau mỗi điểm (dùng cho giao diện web)."""
     t0 = time.perf_counter()
     h, budget_row = _build(inst, threads)
     n = inst.n
@@ -85,6 +86,8 @@ def exact_front(inst: NRPInstance, time_limit: float = 600.0, threads: int = 1,
         c = int(inst.costs[x].sum())
         sols.append(x)
         trace.append((round(time.perf_counter() - t0, 3), len(sols)))
+        if progress is not None:
+            progress(len(sols), c, time.perf_counter() - t0)   # có thể ném ngoại lệ để hủy
         if verbose and len(sols) % 50 == 0:
             print(f"  {inst.name}: {len(sols)} điểm, eps={eps}, {time.perf_counter() - t0:.1f}s")
         if c == 0:
