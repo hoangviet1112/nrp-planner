@@ -1,0 +1,41 @@
+ma,ten,chi_phi,phu_thuoc
+R01,Đăng nhập bằng email và mật khẩu,3,
+R02,Đăng nhập bằng Google / Microsoft,5,R01
+R03,Đăng nhập một lần doanh nghiệp (SSO / SAML),8,R01
+R04,Xác thực hai lớp (2FA),5,R01
+R05,Phân quyền theo vai trò,8,R01
+R06,"Tạo, sửa, xóa task",5,
+R07,Gán người thực hiện và hạn chót,3,R06
+R08,Bình luận và @nhắc tên,5,R06
+R09,Đính kèm tệp vào task,5,R06
+R10,Bảng Kanban kéo – thả,8,R06
+R11,Sprint và backlog (Scrum),13,R06
+R12,Biểu đồ burndown,5,R11
+R13,Biểu đồ Gantt / timeline,13,R07
+R14,Ràng buộc phụ thuộc giữa các task,8,R13
+R15,Trường dữ liệu tùy chỉnh,8,R06
+R16,Mẫu dự án dựng sẵn,5,R06
+R17,Tìm kiếm toàn văn,8,R06
+R18,Bộ lọc nâng cao và lưu bộ lọc,5,R17
+R19,Thông báo trong ứng dụng,5,
+R20,Thông báo qua email,3,R19
+R21,Thông báo đẩy trên điện thoại,5,R19;R22
+R22,Ứng dụng di động iOS / Android,21,R01
+R23,Làm việc ngoại tuyến trên di động,13,R22
+R24,Ghi thời gian làm việc (time tracking),8,R06
+R25,Báo cáo năng suất theo nhóm,8,R24
+R26,Dashboard tổng quan dự án,8,R06
+R27,Xuất báo cáo PDF / Excel,5,R26
+R28,REST API công khai,13,R05
+R29,Webhook,5,R28
+R30,Tích hợp Slack / Microsoft Teams,5,R19
+R31,"Tích hợp GitHub / GitLab (commit, pull request)",8,R28
+R32,Nhập dữ liệu từ Jira / Trello,8,R06
+R33,Nhật ký kiểm toán (audit log),5,R05
+R34,Mã hóa dữ liệu và sao lưu tự động,5,
+R35,Giao diện tối (dark mode),3,
+R36,Đa ngôn ngữ (Việt / Anh),5,
+R37,Tự động hóa theo quy tắc (if – then),13,R06;R19
+R38,Gợi ý độ ưu tiên task bằng AI,13,R24;R26
+R39,Thanh toán và quản lý gói thuê bao,8,R05
+R40,Chế độ xem cho khách (guest),5,R05

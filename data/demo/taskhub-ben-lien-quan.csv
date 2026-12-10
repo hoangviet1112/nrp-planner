@@ -1,0 +1,16 @@
+ma,ten,trong_so,yeu_cau
+S01,Khách hàng doanh nghiệp lớn (ngân hàng),9,R03;R05;R33;R34
+S02,Các nhóm phát triển phần mềm (agile),10,R10;R11;R12;R31
+S03,Khách hàng startup,8,R02;R30;R35;R10
+S04,Nhóm quản lý dự án xây dựng,9,R13;R14;R27
+S05,"Agency marketing, thiết kế",8,R09;R40;R16
+S06,Nhân viên làm việc từ xa,7,R22;R21;R08
+S07,Đội kinh doanh (Sales),10,R39;R03;R36
+S08,Đội chăm sóc khách hàng,5,R17;R18;R32
+S09,Bộ phận an ninh thông tin,6,R04;R33;R34
+S10,Đối tác tích hợp,7,R28;R29
+S11,Lãnh đạo phía khách hàng,7,R26;R25;R27
+S12,"Công ty tư vấn, luật (tính phí theo giờ)",8,R24;R25;R27
+S13,Nhóm vận hành (DevOps),4,R37;R20
+S14,Người dùng hay đi công tác,6,R23;R22
+S15,Ban sản phẩm (Product),5,R38;R15
