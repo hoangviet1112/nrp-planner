@@ -20,6 +20,8 @@ experiments/       Chạy hàng loạt (run.py), ILP (run_ilp.py), tổng hợp 
 data/classic/      nrp1–nrp5        (Xuan và cộng sự)
 data/realistic/    nrp-e/g/m 1–4    (Eclipse, Gnome, Mozilla)
 data/demo/         demo-shop.json   (backlog minh họa tự soạn, 25 yêu cầu, 12 nhóm khách hàng)
+                   cmms-*.csv       (backlog thử hư cấu: phần mềm quản lý bảo trì thiết bị, 40 yêu cầu,
+                                     15 bên liên quan — dùng để demo chức năng nhập CSV)
 results/           Kết quả: runs/, ilp/, metrics.csv, summary_*.md, figures/
 ```
 

@@ -1,0 +1,41 @@
+ma,ten,chi_phi,phu_thuoc
+R01,"Đăng nhập, phân quyền theo vai trò",5,
+R02,"Danh mục thiết bị (thông tin, vị trí, hãng sản xuất)",8,
+R03,"Danh mục đơn vị, trạm, phòng máy",3,
+R04,Hồ sơ kỹ thuật thiết bị (tài liệu đính kèm),5,R02
+R05,Nhập danh mục thiết bị từ Excel,3,R02
+R06,Sinh mã QR / nhãn thiết bị,5,R02
+R07,Quét mã QR trên điện thoại,8,R06;R20
+R08,Kế hoạch bảo dưỡng định kỳ,13,R02;R03
+R09,Lịch bảo dưỡng dạng lịch tháng,5,R08
+R10,Nhắc việc bảo dưỡng qua email,3,R08;R33
+R11,Phiếu công việc (work order),8,R01;R02
+R12,Giao việc cho kíp / kỹ thuật viên,5,R11
+R13,"Cập nhật kết quả, ảnh hiện trường",5,R11
+R14,Duyệt phiếu công việc nhiều cấp,8,R11
+R15,Báo hỏng thiết bị (sự cố),5,R02
+R16,"Theo dõi xử lý sự cố, thời gian khôi phục",8,R15;R11
+R17,Phân tích MTBF / MTTR,8,R16
+R18,"Quản lý vật tư, phụ tùng",13,R02
+R19,Cảnh báo tồn kho tối thiểu,3,R18
+R20,Giao diện di động (responsive),8,
+R21,Làm việc ngoại tuyến trên di động,13,R20
+R22,Bảng điều khiển tổng quan,8,R11;R15
+R23,Báo cáo tháng / quý theo mẫu,8,R11;R16
+R24,Xuất báo cáo Word / Excel,5,R23
+R25,Nhật ký vận hành ca trực,8,R01;R03
+R26,Bàn giao ca điện tử,5,R25
+R27,Biểu mẫu đo kiểm định kỳ,8,R08
+R28,"Hiệu chuẩn, kiểm định và hạn hiệu lực",5,R02
+R29,Cảnh báo hết hạn kiểm định,3,R28;R33
+R30,Quản lý hợp đồng bảo trì với nhà cung cấp,8,R02
+R31,Đánh giá nhà cung cấp,5,R30
+R32,Nhật ký thao tác (audit log),3,R01
+R33,Trung tâm thông báo (email / web),5,
+R34,Đăng nhập một lần (SSO / LDAP),8,R01
+R35,Sơ đồ mạng kết nối thiết bị,13,R02;R03
+R36,Giám sát trạng thái thiết bị qua SNMP,13,R35
+R37,Dự báo hỏng hóc (phân tích xu hướng),13,R17;R36
+R38,Quản lý chi phí bảo trì,8,R11;R18
+R39,"Đào tạo, chứng chỉ kỹ thuật viên",5,R01
+R40,"Sao lưu, phục hồi dữ liệu",3,

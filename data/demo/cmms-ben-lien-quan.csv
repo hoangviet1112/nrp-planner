@@ -1,0 +1,16 @@
+ma,ten,trong_so,yeu_cau
+S01,Ban giám đốc trung tâm,10,R22;R23;R38
+S02,Phòng Kỹ thuật,9,R08;R09;R11;R14
+S03,Kỹ thuật viên hiện trường,8,R07;R12;R13
+S04,Kíp trực vận hành,9,R25;R26;R15
+S05,"Bộ phận an toàn, chất lượng",7,R27;R28;R29;R32
+S06,Bộ phận vật tư,6,R18;R19
+S07,Phòng Kế hoạch – Tài chính,5,R30;R38;R24
+S08,Bộ phận CNTT,4,R34;R40;R32
+S09,Phòng Tổ chức – Đào tạo,3,R39
+S10,Nhóm phân tích độ tin cậy,5,R17;R37
+S11,Trung tâm giám sát mạng,6,R35;R36
+S12,Kỹ thuật viên ở trạm xa,4,R21;R07
+S13,"Thanh tra, kiểm toán",3,R32;R24
+S14,Nhà cung cấp dịch vụ bảo trì,2,R31
+S15,Quản lý trạm,7,R10;R16;R04
